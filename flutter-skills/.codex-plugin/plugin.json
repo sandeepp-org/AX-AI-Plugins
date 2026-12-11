@@ -1,0 +1,6 @@
+{
+  "name": "flutter-skills",
+  "version": "1.0.7",
+  "description": "Dart and Flutter skills from the official flutter/agent-plugins: tests, layout, routing, localization, architecture, static analysis and more.",
+  "license": "BSD-3-Clause"
+}
