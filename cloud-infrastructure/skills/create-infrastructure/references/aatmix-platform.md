@@ -17,15 +17,16 @@ run ends. **A file under `deploy/` is seen by no one.** Only what goes through a
 |---|---|---|
 | `infrastructure_plan_save` `planFile` | Only its fingerprint (sha-256 of the bytes). The bytes are not kept | The first 12 characters of the fingerprint, in each gate question |
 | `infrastructure_plan_save` `summary` (2,000 characters) | The summary | The setup report `DSR`, under saved plans, as this attempt's entry |
-| `infrastructure_plan_save` `viewFile` (UTF-8, 1 MB) | The first 200,000 characters | **Only the first 3,000 characters**, in the `preview` gate's question, inside a code block: plain text, Markdown is not drawn |
+| `infrastructure_plan_save` `viewFile` (UTF-8, 1 MB) | The first 200,000 characters, as the next version of the environment's plan document `IPLAN-<environment id>` | **The first 3,000 characters** in the `preview` gate's question, inside a code block (plain text, Markdown is not drawn), and the whole document sent along with that question |
 | `infrastructure_gate_ask` `summary` (2,000 characters) | The question | The question in the Exchange, as Markdown, in the platform's own words around your summary |
 | `infrastructure_result_record` | Result, message (8,000 characters), address, resources, output names | `DSR`, under infrastructure results: one entry of **2,000 characters in all** — "Result: … " then your message, then the resources, then the outputs. On a partial or failed result the person is also shown the first 2,000 characters of the message in a code block |
 | `environment_set` | The variable, sealed when it is a secret | Its name on the Environments tab |
 
 Every text is passed through the platform's secret redaction before it is kept or shown.
 
-So: the first 3,000 characters of the view are the whole preview the approver reads, and the first lines of the result
-message are the whole result. Write for those limits. The rest of a view is on the record only.
+So: the first 3,000 characters of the view are what the approver reads in the question, and the first lines of the
+result message are the whole result. Write for those limits. The rest of a view is one click away, in the plan
+document sent along with the preview gate.
 
 ## Where each document goes
 
@@ -38,7 +39,7 @@ message are the whole result. Write for those limits. The rest of a view is on t
 | `approvals/NN-*.md` | The gates | this step |
 | `reports/<date>-prerequisites.md` | The `findings` gate's summary | this step |
 | `reports/<date>-<env>-preview.md` | The top of the plan view | this step |
-| Native templates and parameter files | Inside the plan file, and after the change list in the view (on the record only) | this step |
+| Native templates and parameter files | Inside the plan file, and after the change list in the view, which the plan document `IPLAN-<environment id>` keeps whole | this step |
 | `<provider>/deployments/<env>.deployment.json` | `infrastructure_result_record`: result, address, resources, output names | this step |
 | Verification and final reports | The result's `message` | this step |
 | `audit/ledger.jsonl` | Not written: the platform records each plan, gate answer, ticket and result | the platform |
@@ -106,7 +107,7 @@ Write it from `templates/aatmix-plan-view.txt`. It is plain text, because it is 
 - **The first 3,000 characters carry the whole decision**: what is applied where, the counts, and every change on one
   line each. When the lines do not fit, group them by resource type with a count per type, and name every replace and
   every remove on its own line anyway.
-- After that, on the record only: the rollback path, the access used (variable names), and each template and parameter
+- After that, read in the plan document: the rollback path, the access used (variable names), and each template and parameter
   file in full.
 - Names and addresses only: no secret value, key or connection string.
 

@@ -13,7 +13,7 @@ CHANGES
 LEFT UNTOUCHED
 <existing resource>, <existing resource>, …
 
---- everything above fits in the first 3,000 characters; below is on the record only ---
+--- everything above fits in the first 3,000 characters; below is read in the plan document ---
 
 ROLLBACK
 <what the provider rolls back by itself, and what a person does>
