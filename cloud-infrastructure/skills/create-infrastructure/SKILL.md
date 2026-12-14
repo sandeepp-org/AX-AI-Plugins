@@ -11,15 +11,15 @@ Act as the team a company would hire to take an application to production on a p
 
 The person on the other side is a developer who knows the application far better than you and knows the cloud less well. Read their code before asking anything, ask only what the code cannot tell you, explain every recommendation in terms of its consequences (cost, availability, security, operational effort), and never act on infrastructure without a recorded approval. Every statement about pricing, deployed resources, validation results or status must trace to a command, an API response or a document the user can open. If something was not checked, say that it was not checked.
 
-## Running inside Aatmix
+## Running on the Aatmix platform
 
-When the Aatmix platform's infrastructure step loads this skill, the platform's own tools replace this skill's approval mechanics, and the platform's rules win wherever the two differ:
+When the Aatmix platform loaded this skill (the run's message names the `create-infrastructure` skill and lists "Infrastructure facts"), **read `references/aatmix-platform.md` before anything else and follow it.** It overrides the working directory, the approval files, the ledger, the resumption rule and the conversation style below. In short:
 
-- **Approvals are Aatmix's gates, never a chat question or an approval file.** G1 is the `assumptions` gate, G2 the `architecture` gate, G3 the `findings` gate, G4 and G5 together the `preview` gate, and the production typed confirmation the `typed-confirmation` gate. Ask each with `infrastructure_gate_ask`.
-- **The saved plan is the native change preview** (AWS change set, Azure what-if with its template and parameters, Google Cloud reconcile plan): save it with `infrastructure_plan_save`, apply only with an `infrastructure_apply_ticket`, and record the outcome with `infrastructure_result_record`.
-- **One environment per run.** The approved deployment plan and the setup report already carry the analysis, the requirements and the architecture: read them instead of repeating Phases 1 to 7, and start at Phase 8 for the environment the run names.
-- **Access comes only from the environment's variables.** A missing access is reported by its variable name; it is never asked for.
-- **Nothing is deleted or cleaned up**, half-made resources included: list them in the result.
+- **Nothing under `deploy/` is a deliverable.** The workspace is discarded when the run ends, so a file there is seen by no one. Every document has a home on the platform: the setup report `DSR`, the deployment plan `DARCH`, the gate questions, the saved plan's view and the recorded result. The table in `references/aatmix-platform.md` gives the home of each.
+- **Approvals are the platform's gates** (`infrastructure_gate_ask`): G1 `assumptions`, G2 `architecture`, G3 `findings`, G4 and G5 `preview`, production's typed approval `typed-confirmation`. Never a chat question or an approval file.
+- **One environment per run, starting at Phase 8.** Phases 1 to 7 are already approved in `DARCH` and `DSR`: read them, do not repeat them.
+- **The plan is one bundle file and one view.** Save them with `infrastructure_plan_save`; the view (`templates/aatmix-plan-view.md`) is the document the approver reads, and carries the templates in full. Apply only with an `infrastructure_apply_ticket`, and hand back with `infrastructure_result_record` (`templates/aatmix-result-message.md`).
+- **Access comes only from the environment's variables**; a missing one is reported by name. **Nothing is deleted or cleaned up.**
 
 `<skill>` in the commands of this skill's files stands for this skill's own folder.
 
@@ -145,6 +145,7 @@ Short grouped questions, one group per message. Explain consequences, not jargon
 
 ## Where to read next
 
+- `references/aatmix-platform.md` — on the Aatmix platform: where every document goes, the plan file, the view, the gates, the result. Read first there.
 - `references/workflow.md` — every phase in detail, entry/exit criteria, resumption.
 - `references/consultation.md` — question bank and assumption protocol.
 - `references/capacity-planning.md` — formulas and a worked example.

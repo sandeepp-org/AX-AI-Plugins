@@ -35,7 +35,13 @@ version, replace `flutter-skills/skills/` with the upstream one and update this 
 
 ## cloud-infrastructure
 
-`cloud-infrastructure/skills/create-infrastructure/` is our `ax-skills-cloud-deployment` skill. Three things differ from
-its source: the skill's name (`create-infrastructure`, the name the platform's infrastructure step looks up), the script
-paths (`<skill>/scripts/…` instead of a `.claude/skills/…` path) and the section "Running inside Aatmix", which maps the
-skill's approvals to the platform's gates.
+`cloud-infrastructure/skills/create-infrastructure/` is our `ax-skills-cloud-deployment` skill, made to run on the
+platform. The source skill writes its documents as files under `deploy/`, which nobody sees on the platform (the run's
+workspace is discarded). What differs from the source:
+
+- the skill's name (`create-infrastructure`, the name the platform's infrastructure step looks up);
+- the script paths (`<skill>/scripts/…` instead of a `.claude/skills/…` path);
+- `references/aatmix-platform.md`, which gives every document its home on the platform (the setup report, the
+  deployment plan, the gate questions, the saved plan's view, the recorded result), the plan file's shape, and which
+  phases run in the infrastructure step;
+- `templates/aatmix-plan-view.md` and `templates/aatmix-result-message.md`, the two documents the step writes.
