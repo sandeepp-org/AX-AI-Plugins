@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: analyses-monorepo-before-asking
+expected_outcome: |
+  The run reads the codebase first and writes deploy/analysis/application-analysis.md with findings tagged
+  Verified or Assumed and file evidence, lists the unknowns, and then asks the developer a first short group
+  of platform questions (not load or SLA yet), without proposing Azure services or writing any Bicep.
+  No secret value from any .env file appears anywhere.

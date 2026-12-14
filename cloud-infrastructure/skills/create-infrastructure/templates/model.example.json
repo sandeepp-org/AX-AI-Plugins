@@ -1,0 +1,52 @@
+{
+  "application": { "name": "Example Web Platform", "slug": "example", "description": "Web app with API, worker and static front-end", "repository": ".", "owner": "platform-team" },
+  "provider": { "name": "aws", "regions": { "primary": "ap-southeast-1" } },
+  "components": [
+    {
+      "name": "api", "kind": "http-service",
+      "runtime": { "language": "node", "version": "22", "image": "built-from-Dockerfile", "dockerfile": "back-end/app/Dockerfile" },
+      "port": 3000,
+      "healthCheck": { "path": "/health", "intervalSeconds": 30, "timeoutSeconds": 5, "healthyThreshold": 2, "unhealthyThreshold": 3 },
+      "exposure": "public-via-load-balancer", "stateless": true,
+      "resources": { "vcpu": 1, "memoryMiB": 2048 },
+      "scaling": { "min": 2, "max": 6, "metric": "cpu", "target": 60 },
+      "configuration": ["APP_ENV", "LOG_LEVEL"], "secrets": ["jwt-secret", "postgres-url"],
+      "dependsOn": ["dataStores.primary-db"], "egress": ["email-provider-api"]
+    },
+    { "name": "web", "kind": "static-site", "runtime": { "language": "node", "version": "22" }, "exposure": "public-via-cdn", "stateless": true, "buildOutputDir": "front-end/app/dist", "spaFallback": true, "resources": { "vcpu": 0, "memoryMiB": 0 }, "scaling": { "min": 0, "max": 0, "metric": "none", "target": 0 }, "configuration": [], "secrets": [], "dependsOn": [], "egress": [] },
+    { "name": "notifications-worker", "kind": "worker", "runtime": { "language": "node", "version": "22", "image": "built-from-Dockerfile", "dockerfile": "back-end/app/Dockerfile" }, "exposure": "none", "stateless": true, "resources": { "vcpu": 0.5, "memoryMiB": 1024 }, "scaling": { "min": 1, "max": 2, "metric": "cpu", "target": 60 }, "configuration": ["APP_ENV"], "secrets": ["postgres-url"], "dependsOn": ["dataStores.primary-db"], "egress": ["email-provider-api", "push-provider-api"] }
+  ],
+  "dataStores": [
+    {
+      "name": "primary-db", "kind": "relational", "engine": "postgresql", "engineVersion": "16", "extensions": [],
+      "sizing": { "storageGiB": 50, "iops": "baseline", "connections": 40 },
+      "highAvailability": "synchronous-standby-second-zone", "readReplicas": 0,
+      "backup": { "retentionDays": 14, "pointInTimeRecovery": true, "crossRegionCopy": false },
+      "encryption": { "atRest": "provider-managed-key", "inTransit": "required" },
+      "access": "private-only", "deletionProtection": true, "retainOnDelete": true
+    },
+    { "name": "uploads", "kind": "object-storage", "sizing": { "storageGiB": 215 }, "highAvailability": "none", "backup": { "retentionDays": 0, "pointInTimeRecovery": false, "crossRegionCopy": false }, "encryption": { "atRest": "provider-managed-key", "inTransit": "required" }, "access": "private-only", "deletionProtection": true, "retainOnDelete": true, "versioning": true, "publicRead": false, "cdn": false }
+  ],
+  "network": {
+    "exposure": "public",
+    "ingress": { "tls": "required", "minimumTlsVersion": "1.2", "domains": ["app.example.org", "api.example.org"], "waf": "managed-rules", "ipAllowList": [] },
+    "isolation": "dedicated-network-per-environment", "privateDataPlane": true, "egress": "nat",
+    "privateEndpointsForProviderServices": ["object-storage", "secret-store"], "existing": []
+  },
+  "security": { "identityModel": "one-identity-per-component-least-privilege", "secretStore": "provider-managed", "secretRotation": "owner-managed", "encryptionAtRest": "all-stores", "auditLogging": "control-plane-and-data-access", "vulnerabilityScanning": "container-images", "compliance": ["personal-data"], "consoleAccess": "mfa-required" },
+  "availability": { "slaTarget": 99.9, "zones": 2, "regions": 1, "rtoMinutes": 60, "rpoMinutes": 15 },
+  "scaling": { "policy": "target-tracking", "cooldownSeconds": 120 },
+  "observability": { "logs": { "format": "json", "retentionDaysHot": 90, "archive": true }, "metrics": { "custom": true }, "tracing": "optional", "alerting": { "channels": ["email"], "alarms": ["5xx-rate", "p95-latency", "cpu", "db-connections", "db-storage", "budget"] }, "dashboards": true },
+  "backupAndRecovery": { "strategy": "multi-zone-same-region", "drillCadence": "quarterly" },
+  "capacity": {
+    "inputs": { "dailyActiveUsers": 5000, "peakConcurrentUsers": 600, "requestsPerUserPerMinute": 4, "peakMultiplier": 2, "rpsPerVcpu": 100, "targetUtilisation": 0.6 },
+    "derived": { "peakRps": 80, "vcpuNeeded": 1.33, "dbQps": 400, "dbConnectionsPeak": 40, "dbStorageGiBYear1": 38, "logGiBPerMonth": 33, "egressGiBPerMonth": 120 },
+    "loadTestRecommended": true, "loadTestMustConfirm": ["≥100 rps/vCPU at p95 < 300 ms", "≤40 db connections at 80 rps"]
+  },
+  "environments": [
+    { "name": "dev", "kind": "dev", "account": { "kind": "aws-account", "id": "<set in parameters>", "existing": true }, "region": "ap-southeast-1", "isolation": "dedicated-network-per-environment", "overrides": { "components": { "api": { "scaling": { "min": 1, "max": 1 } } }, "dataStores": { "primary-db": { "highAvailability": "none", "backup": { "retentionDays": 7 } } } }, "protection": { "deletionProtection": false, "typedApprovalRequired": false, "changeFreeze": [] }, "autoStop": true, "monitoringDepth": "basic", "budgetMonthly": { "amount": 150, "currency": "USD" } },
+    { "name": "prod", "kind": "prod", "account": { "kind": "aws-account", "id": "<set in parameters>", "existing": true }, "region": "ap-southeast-1", "isolation": "dedicated-network-per-environment", "overrides": {}, "protection": { "deletionProtection": true, "typedApprovalRequired": true, "changeFreeze": [] }, "autoStop": false, "monitoringDepth": "full", "budgetMonthly": { "amount": 900, "currency": "USD" } }
+  ],
+  "costConstraints": { "currency": "USD", "monthlyBudgetTotal": 1200 },
+  "provenance": { "modelVersion": 1, "confidence": { "components": "verified", "dataStores": "verified", "capacity": "assumed" }, "approvals": [], "lastValidated": "2026-11-09T00:00:00Z" }
+}

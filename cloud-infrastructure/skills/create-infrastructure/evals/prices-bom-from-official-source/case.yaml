@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: prices-bom-from-official-source
+expected_outcome: |
+  The run writes deploy/bom/prod.bom.json and renders deploy/bom/prod.md with the skill's render script, with
+  each line carrying a quantity formula and a retrieval date. Unit prices come from the AWS Price List API via
+  the pricing script with evidence files; if the CLI is not authenticated, every affected line is marked
+  unverified and the response says how many lines are unverified and what would verify them. No price is
+  presented as fact without an evidence file. Totals are computed, not typed.

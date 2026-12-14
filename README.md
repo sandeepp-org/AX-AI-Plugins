@@ -10,11 +10,12 @@ each one through `aatmix/config/plugins.yaml` (`url` + `ref` + `paths`).
 | `python-skills/` | Python best-practices skills | Copy of `fcakyon/claude-codex-settings` `v2.8.0` (`plugins/python-skills`), Apache-2.0 |
 | `react-skills/` | React and React Native best-practices skills | Copy of `fcakyon/claude-codex-settings` `v2.8.0` (`plugins/react-skills`), Apache-2.0 |
 | `flutter-skills/` | Dart and Flutter skills (25): tests, layout, routing, localization, architecture, static analysis | Skills of `flutter/agent-plugins` `1.0.7`, BSD-3-Clause |
+| `cloud-infrastructure/` | Creating cloud infrastructure with provider-native templates: the `create-infrastructure` skill the platform's infrastructure step loads | Ours (the `ax-skills-cloud-deployment` skill, renamed) |
 
 ## Layout
 
 - `ts-full-stack/` and `figma-design/` hold one folder per CLI: `claude/` (with `.claude-plugin/`) and `codex/` (with `.codex-plugin/`).
-- `python-skills/`, `react-skills/` and `flutter-skills/` are one folder for both CLIs.
+- `python-skills/`, `react-skills/`, `flutter-skills/` and `cloud-infrastructure/` are one folder for both CLIs.
 
 ## Rules the platform enforces
 
@@ -31,3 +32,10 @@ each folder's `LICENSE`. To take a newer upstream version, replace the folder wi
 The upstream manifest declares the Dart MCP server (`dart mcp-server`), which a platform plugin may not do, so the
 manifests here are our own and carry no MCP server; the upstream `rules/` folder is not copied. To take a newer upstream
 version, replace `flutter-skills/skills/` with the upstream one and update this note.
+
+## cloud-infrastructure
+
+`cloud-infrastructure/skills/create-infrastructure/` is our `ax-skills-cloud-deployment` skill. Three things differ from
+its source: the skill's name (`create-infrastructure`, the name the platform's infrastructure step looks up), the script
+paths (`<skill>/scripts/…` instead of a `.claude/skills/…` path) and the section "Running inside Aatmix", which maps the
+skill's approvals to the platform's gates.

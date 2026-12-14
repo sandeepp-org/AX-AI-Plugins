@@ -1,0 +1,14 @@
+{
+  "environment": "prod",
+  "provider": "aws",
+  "region": "ap-southeast-1",
+  "currency": "USD",
+  "generatedAt": "2026-11-09",
+  "assumptions": ["730 hours per month", "peak RPS 80, average 13", "egress 120 GiB/month"],
+  "lines": [
+    { "id": "compute-api", "category": "Compute", "description": "API, Fargate 1 vCPU × 2 tasks (vCPU-hours)", "sku": "<from evidence>", "quantity": 1460, "unit": "vCPU-hour", "quantityFormula": "730 h × 2 tasks × 1 vCPU", "unitPrice": 0, "unitPriceSource": "Price List API", "evidence": "evidence/fargate-vcpu.json", "retrievedAt": "2026-11-09", "verified": false, "scalesWithLoad": true, "notes": "unitPrice 0 is a placeholder in this example; the script flags it" },
+    { "id": "nat", "category": "Network", "description": "NAT gateway × 2 (hours)", "sku": "<from evidence>", "quantity": 1460, "unit": "hour", "quantityFormula": "730 h × 2 AZs", "unitPrice": 0, "unitPriceSource": "Price List API", "evidence": "evidence/nat.json", "retrievedAt": "2026-11-09", "verified": false, "scalesWithLoad": false, "notes": "" }
+  ],
+  "optionalCommitments": [],
+  "calculatorLink": null
+}

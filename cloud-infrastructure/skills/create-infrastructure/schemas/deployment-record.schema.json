@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ax-skills-cloud-deployment/deployment-record",
+  "title": "Deployment record (ownership record for one environment)",
+  "type": "object",
+  "required": ["recordId", "application", "environment", "provider", "region", "target", "mechanism", "layers", "approvals", "startedAt", "status"],
+  "properties": {
+    "recordId": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "application": { "type": "string" },
+    "environment": { "type": "string" },
+    "provider": { "type": "string", "enum": ["aws", "azure", "gcp", "other"] },
+    "region": { "type": "string" },
+    "target": { "type": "object", "required": ["kind", "id"], "properties": { "kind": { "type": "string" }, "id": { "type": "string" } } },
+    "mechanism": { "type": "string", "enum": ["cloudformation", "bicep-arm", "bicep-arm-deployment-stack", "gcp-config-connector", "gcp-manifests-reconcile", "other"] },
+    "modelVersion": { "type": "integer" },
+    "modelSha256": { "type": "string" },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["name", "templatePath", "templateSha256", "nativeId", "status"],
+        "properties": {
+          "name": { "type": "string" }, "templatePath": { "type": "string" }, "templateSha256": { "type": "string" },
+          "parametersPath": { "type": "string" }, "parametersSha256": { "type": "string" },
+          "nativeId": { "type": "string", "description": "stack id / deployment name / stack name / kustomization path" },
+          "previewRef": { "type": "string", "description": "change set name, what-if file, diff file" },
+          "status": { "type": "string", "enum": ["pending", "in-progress", "succeeded", "failed", "rolled-back", "decommissioned"] },
+          "startedAt": { "type": "string" }, "finishedAt": { "type": "string" }, "error": { "type": "string" }
+        }
+      }
+    },
+    "approvals": { "type": "array", "items": { "type": "string" }, "description": "approval record file names that authorised this deployment" },
+    "startedAt": { "type": "string" },
+    "finishedAt": { "type": "string" },
+    "status": { "type": "string", "enum": ["in-progress", "succeeded", "failed", "partially-succeeded", "rolled-back", "decommissioned"] },
+    "outputs": { "type": "object", "description": "non-secret outputs: entry point URLs, resource names" },
+    "protectedExisting": { "type": "array", "items": { "type": "object", "required": ["name", "type"], "properties": { "name": { "type": "string" }, "id": { "type": "string" }, "type": { "type": "string" } } } },
+    "verificationReport": { "type": "string" },
+    "notes": { "type": "string" }
+  }
+}

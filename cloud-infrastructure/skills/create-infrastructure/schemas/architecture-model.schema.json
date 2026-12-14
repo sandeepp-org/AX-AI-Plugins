@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ax-skills-cloud-deployment/architecture-model",
+  "title": "Shared architecture model",
+  "type": "object",
+  "required": ["application", "components", "dataStores", "network", "security", "availability", "observability", "backupAndRecovery", "capacity", "environments", "provenance"],
+  "properties": {
+    "application": {
+      "type": "object", "required": ["name", "slug", "owner"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "slug": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,19}$" },
+        "description": { "type": "string" }, "repository": { "type": "string" }, "owner": { "type": "string" }
+      }
+    },
+    "provider": {
+      "type": "object", "required": ["name", "regions"],
+      "properties": {
+        "name": { "type": "string", "enum": ["aws", "azure", "gcp", "other"] },
+        "regions": { "type": "object", "required": ["primary"], "properties": { "primary": { "type": "string" }, "secondary": { "type": "string" } } }
+      }
+    },
+    "components": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["name", "kind", "runtime", "exposure", "stateless", "resources", "scaling", "configuration", "secrets", "dependsOn", "egress"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "kind": { "type": "string", "enum": ["http-service", "static-site", "worker", "scheduled-job", "realtime-gateway", "mobile-backend-api", "function"] },
+          "runtime": { "type": "object", "required": ["language"], "properties": { "language": { "type": "string" }, "version": { "type": "string" }, "image": { "type": "string" }, "dockerfile": { "type": "string" } } },
+          "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "healthCheck": { "type": "object", "required": ["path"], "properties": { "path": { "type": "string" }, "intervalSeconds": { "type": "integer" }, "timeoutSeconds": { "type": "integer" }, "healthyThreshold": { "type": "integer" }, "unhealthyThreshold": { "type": "integer" } } },
+          "readinessCheck": { "type": "object", "properties": { "path": { "type": "string" } } },
+          "exposure": { "type": "string", "enum": ["public-via-load-balancer", "public-via-cdn", "internal", "none"] },
+          "stateless": { "type": "boolean" },
+          "resources": { "type": "object", "required": ["vcpu", "memoryMiB"], "properties": { "vcpu": { "type": "number", "minimum": 0 }, "memoryMiB": { "type": "integer", "minimum": 0 } } },
+          "scaling": { "type": "object", "required": ["min", "max", "metric", "target"], "properties": { "min": { "type": "integer", "minimum": 0 }, "max": { "type": "integer", "minimum": 0 }, "metric": { "type": "string" }, "target": { "type": "number" } } },
+          "configuration": { "type": "array", "items": { "type": "string" } },
+          "secrets": { "type": "array", "items": { "type": "string" } },
+          "dependsOn": { "type": "array", "items": { "type": "string" } },
+          "egress": { "type": "array", "items": { "type": "string" } },
+          "schedule": { "type": ["string", "null"] },
+          "buildOutputDir": { "type": "string" }, "spaFallback": { "type": "boolean" },
+          "stickySessions": { "type": "boolean" }, "fanOut": { "type": "string" }, "trigger": { "type": "string" }
+        }
+      }
+    },
+    "dataStores": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["name", "kind", "sizing", "highAvailability", "backup", "encryption", "access", "deletionProtection", "retainOnDelete"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "kind": { "type": "string", "enum": ["relational", "document", "key-value-cache", "object-storage", "message-queue", "search", "time-series", "secret-store"] },
+          "engine": { "type": "string" }, "engineVersion": { "type": "string" }, "extensions": { "type": "array", "items": { "type": "string" } },
+          "sizing": { "type": "object", "properties": { "storageGiB": { "type": "number", "minimum": 0 }, "iops": { "type": ["string", "integer"] }, "connections": { "type": "integer" }, "memoryHint": { "type": "string" } } },
+          "highAvailability": { "type": "string", "enum": ["none", "synchronous-standby-second-zone", "multi-region"] },
+          "readReplicas": { "type": "integer", "minimum": 0 },
+          "backup": { "type": "object", "required": ["retentionDays", "pointInTimeRecovery", "crossRegionCopy"], "properties": { "retentionDays": { "type": "integer", "minimum": 0 }, "pointInTimeRecovery": { "type": "boolean" }, "crossRegionCopy": { "type": "boolean" } } },
+          "encryption": { "type": "object", "required": ["atRest", "inTransit"], "properties": { "atRest": { "type": "string", "enum": ["provider-managed-key", "customer-managed-key"] }, "inTransit": { "type": "string", "enum": ["required", "optional"] } } },
+          "access": { "type": "string", "enum": ["private-only", "public-with-allowlist", "public"] },
+          "deletionProtection": { "type": "boolean" }, "retainOnDelete": { "type": "boolean" },
+          "versioning": { "type": "boolean" }, "lifecycle": { "type": "object" }, "publicRead": { "type": "boolean" }, "cdn": { "type": "boolean" },
+          "visibilityTimeoutSeconds": { "type": "integer" }, "deadLetter": { "type": "boolean" }, "evictionPolicy": { "type": "string" }, "clustered": { "type": "boolean" }
+        }
+      }
+    },
+    "network": {
+      "type": "object", "required": ["exposure", "ingress", "isolation", "privateDataPlane", "egress"],
+      "properties": {
+        "exposure": { "type": "string", "enum": ["public", "private", "hybrid"] },
+        "ingress": { "type": "object", "required": ["tls", "domains"], "properties": { "tls": { "type": "string", "enum": ["required"] }, "minimumTlsVersion": { "type": "string" }, "domains": { "type": "array", "items": { "type": "string" } }, "waf": { "type": "string" }, "ipAllowList": { "type": "array", "items": { "type": "string" } } } },
+        "isolation": { "type": "string", "enum": ["dedicated-network-per-environment", "shared-network-segregated", "shared-with-production"] },
+        "privateDataPlane": { "type": "boolean" },
+        "egress": { "type": "string", "enum": ["nat", "nat-with-allowlist-later", "private-endpoints-only"] },
+        "privateEndpointsForProviderServices": { "type": "array", "items": { "type": "string" } },
+        "existing": { "type": "array", "items": { "type": "object", "required": ["name", "type", "role"], "properties": { "name": { "type": "string" }, "id": { "type": "string" }, "type": { "type": "string" }, "role": { "type": "string" } } } }
+      }
+    },
+    "security": {
+      "type": "object", "required": ["identityModel", "secretStore", "encryptionAtRest", "auditLogging"],
+      "properties": {
+        "identityModel": { "type": "string" }, "secretStore": { "type": "string" }, "secretRotation": { "type": "string" },
+        "encryptionAtRest": { "type": "string" }, "auditLogging": { "type": "string" }, "vulnerabilityScanning": { "type": "string" },
+        "compliance": { "type": "array", "items": { "type": "string" } }, "consoleAccess": { "type": "string" }
+      }
+    },
+    "availability": {
+      "type": "object", "required": ["slaTarget", "zones", "regions", "rtoMinutes", "rpoMinutes"],
+      "properties": { "slaTarget": { "type": "number", "minimum": 90, "maximum": 100 }, "zones": { "type": "integer", "minimum": 1 }, "regions": { "type": "integer", "minimum": 1 }, "rtoMinutes": { "type": "number", "minimum": 0 }, "rpoMinutes": { "type": "number", "minimum": 0 } }
+    },
+    "scaling": { "type": "object", "properties": { "policy": { "type": "string" }, "cooldownSeconds": { "type": "integer" } } },
+    "observability": {
+      "type": "object", "required": ["logs", "alerting"],
+      "properties": {
+        "logs": { "type": "object", "required": ["retentionDaysHot"], "properties": { "format": { "type": "string" }, "retentionDaysHot": { "type": "integer", "minimum": 1 }, "archive": { "type": "boolean" } } },
+        "metrics": { "type": "object" }, "tracing": { "type": "string" },
+        "alerting": { "type": "object", "required": ["channels", "alarms"], "properties": { "channels": { "type": "array", "items": { "type": "string" } }, "alarms": { "type": "array", "items": { "type": "string" } } } },
+        "dashboards": { "type": "boolean" }
+      }
+    },
+    "backupAndRecovery": { "type": "object", "required": ["strategy"], "properties": { "strategy": { "type": "string" }, "drillCadence": { "type": "string" } } },
+    "capacity": {
+      "type": "object", "required": ["inputs", "derived", "loadTestRecommended"],
+      "properties": {
+        "inputs": { "type": "object", "required": ["peakConcurrentUsers", "requestsPerUserPerMinute", "peakMultiplier", "rpsPerVcpu", "targetUtilisation"] },
+        "derived": { "type": "object", "required": ["peakRps"] },
+        "loadTestRecommended": { "type": "boolean" },
+        "loadTestMustConfirm": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "environments": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["name", "kind", "account", "region", "isolation", "protection"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "kind": { "type": "string", "enum": ["dev", "qa", "uat", "prod", "custom"] },
+          "account": { "type": "object", "required": ["kind", "existing"], "properties": { "kind": { "type": "string" }, "id": { "type": "string" }, "existing": { "type": "boolean" } } },
+          "region": { "type": "string" },
+          "isolation": { "type": "string", "enum": ["dedicated-network-per-environment", "shared-network-segregated", "shared-with-production"] },
+          "overrides": { "type": "object" },
+          "protection": { "type": "object", "required": ["deletionProtection", "typedApprovalRequired"], "properties": { "deletionProtection": { "type": "boolean" }, "typedApprovalRequired": { "type": "boolean" }, "changeFreeze": { "type": "array", "items": { "type": "string" } } } },
+          "autoStop": { "type": "boolean" }, "monitoringDepth": { "type": "string", "enum": ["basic", "full"] },
+          "budgetMonthly": { "type": "object", "required": ["amount", "currency"], "properties": { "amount": { "type": "number", "minimum": 0 }, "currency": { "type": "string" } } }
+        }
+      }
+    },
+    "costConstraints": { "type": "object", "properties": { "currency": { "type": "string" }, "monthlyBudgetTotal": { "type": "number" } } },
+    "provenance": {
+      "type": "object", "required": ["modelVersion", "confidence"],
+      "properties": { "modelVersion": { "type": "integer", "minimum": 1 }, "confidence": { "type": "object" }, "approvals": { "type": "array", "items": { "type": "string" } }, "lastValidated": { "type": "string" } }
+    }
+  }
+}
