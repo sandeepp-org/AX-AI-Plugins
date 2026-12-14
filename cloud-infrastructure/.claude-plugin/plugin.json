@@ -1,5 +1,5 @@
 {
   "name": "cloud-infrastructure",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Creating cloud infrastructure with provider-native templates (AWS CloudFormation, Azure Bicep, Google Cloud): analysis, capacity, priced bill of materials, change preview, approved apply, verification and lifecycle."
 }

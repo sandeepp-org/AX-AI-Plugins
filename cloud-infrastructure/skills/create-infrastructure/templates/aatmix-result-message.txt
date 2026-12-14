@@ -1,0 +1,12 @@
+<On partial or failed: the provider's own error, word for word, first.>
+Provider status: <native status>. Rolled back by the provider: <yes | no | in part>.
+Verified: status <ok>; resources match the plan <ok>; health <url> <code>; TLS and DNS <ok>; data stores private and encrypted <ok>; logging and alarms <ok>; budget alert <ok>.
+Not verified: <none | item and reason>.
+Half-made and kept: <none | names>.
+Open risks: <none | list>.
+
+--- the lines above stay within 1,000 characters; below is on the record only ---
+
+CHECKS
+<check>: <command>
+<short excerpt of its real output>

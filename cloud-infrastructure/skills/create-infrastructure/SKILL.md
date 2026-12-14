@@ -15,10 +15,10 @@ The person on the other side is a developer who knows the application far better
 
 When the Aatmix platform loaded this skill (the run's message names the `create-infrastructure` skill and lists "Infrastructure facts"), **read `references/aatmix-platform.md` before anything else and follow it.** It overrides the working directory, the approval files, the ledger, the resumption rule and the conversation style below. In short:
 
-- **Nothing under `deploy/` is a deliverable.** The workspace is discarded when the run ends, so a file there is seen by no one. Every document has a home on the platform: the setup report `DSR`, the deployment plan `DARCH`, the gate questions, the saved plan's view and the recorded result. The table in `references/aatmix-platform.md` gives the home of each.
+- **Nothing under `deploy/` is a deliverable.** The workspace is discarded when the run ends, so a file there is seen by no one. Only what goes through a platform tool is kept: the gate questions, the plan's summary and view, the recorded result and the environment's variables. The setup report `DSR` and the deployment plan `DARCH` are read here, not written. The table in `references/aatmix-platform.md` gives the home of each.
 - **Approvals are the platform's gates** (`infrastructure_gate_ask`): G1 `assumptions`, G2 `architecture`, G3 `findings`, G4 and G5 `preview`, production's typed approval `typed-confirmation`. Never a chat question or an approval file.
 - **One environment per run, starting at Phase 8.** Phases 1 to 7 are already approved in `DARCH` and `DSR`: read them, do not repeat them.
-- **The plan is one bundle file and one view.** Save them with `infrastructure_plan_save`; the view (`templates/aatmix-plan-view.md`) is the document the approver reads, and carries the templates in full. Apply only with an `infrastructure_apply_ticket`, and hand back with `infrastructure_result_record` (`templates/aatmix-result-message.md`).
+- **The plan is one bundle file and one view.** Save them with `infrastructure_plan_save`. The approver is shown only the first 3,000 characters of the view, as plain text, so the change list comes first (`templates/aatmix-plan-view.txt`). Apply only with an `infrastructure_apply_ticket`, and hand back with `infrastructure_result_record` (`templates/aatmix-result-message.txt`).
 - **Access comes only from the environment's variables**; a missing one is reported by name. **Nothing is deleted or cleaned up.**
 
 `<skill>` in the commands of this skill's files stands for this skill's own folder.

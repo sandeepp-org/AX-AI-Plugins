@@ -1,0 +1,26 @@
+<ENVIRONMENT> infrastructure plan, attempt <n> — <provider>, <region> — DARCH v<v>
+Preview: <change set | what-if> <id>, made <time>
+Add <n> · Modify <n> · Replace <n> · Remove <n> · Existing resources touched: 0
+Monthly cost: <amount> (list prices read <date>)
+
+CHANGES
++ add      <native type>   <name>   <reason, a few words>
+~ modify   <native type>   <name>   <what changes>
+! REPLACE  <native type>   <name>   <why, and what is lost>
+- REMOVE   <native type>   <name>   <why>
+? not previewed  <native type>  <name>  <change read from the template>
+
+LEFT UNTOUCHED
+<existing resource>, <existing resource>, …
+
+--- everything above fits in the first 3,000 characters; below is on the record only ---
+
+ROLLBACK
+<what the provider rolls back by itself, and what a person does>
+
+ACCESS USED
+<variable names only>
+
+FILES
+=== <path> ===
+<the whole file>

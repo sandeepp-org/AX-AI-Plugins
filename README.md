@@ -44,4 +44,5 @@ workspace is discarded). What differs from the source:
 - `references/aatmix-platform.md`, which gives every document its home on the platform (the setup report, the
   deployment plan, the gate questions, the saved plan's view, the recorded result), the plan file's shape, and which
   phases run in the infrastructure step;
-- `templates/aatmix-plan-view.md` and `templates/aatmix-result-message.md`, the two documents the step writes.
+- `templates/aatmix-plan-view.txt` and `templates/aatmix-result-message.txt`, the two texts the step writes, shaped to
+  what the platform shows of them (the first 3,000 characters of a view, 2,000 of a result).
